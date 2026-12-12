@@ -23,9 +23,11 @@ export function About({ lang, dict, items }: P<AboutItem>) {
             return (
               <Reveal key={it.id} delay={i}>
                 <SpotlightCard className="group h-full p-7">
-                  <span className="absolute right-6 top-4 font-display text-5xl text-white/[0.05] transition-colors duration-500 group-hover:text-white/[0.12]">{numberFmt(i + 1, lang, { minimumIntegerDigits: 2 })}</span>
-                  <div className={`icon-box mb-5 flex h-12 w-12 items-center justify-center rounded-xl border ${c.box}`}>
-                    <Icon name={it.icon} className={`h-5 w-5 ${c.text}`} />
+                  <div className="mb-5 flex items-center justify-between gap-4">
+                    <div className={`icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${c.box}`}>
+                      <Icon name={it.icon} className={`h-5 w-5 ${c.text}`} />
+                    </div>
+                    <span className="font-display text-4xl leading-none text-white/[0.14] transition-colors duration-500 group-hover:text-white/[0.3] sm:text-5xl" aria-hidden="true">{numberFmt(i + 1, lang, { minimumIntegerDigits: 2 })}</span>
                   </div>
                   <h3 className="mb-2 text-xl font-bold text-white">{tr(it.title, lang)}</h3>
                   <p className="leading-relaxed text-slate-400">{tr(it.text, lang)}</p>

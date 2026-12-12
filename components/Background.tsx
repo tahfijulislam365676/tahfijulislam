@@ -17,7 +17,7 @@ export function Background() {
     const mouse = { x: -9999, y: -9999 }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       w = window.innerWidth
       h = window.innerHeight
       canvas.width = w * dpr
@@ -25,7 +25,8 @@ export function Background() {
       canvas.style.width = `${w}px`
       canvas.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const n = Math.min(75, Math.floor((w * h) / 24000))
+      const small = w < 768
+      const n = Math.min(small ? 28 : 60, Math.floor((w * h) / 24000))
       pts = Array.from({ length: n }, () => ({
         x: Math.random() * w, y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.32, vy: (Math.random() - 0.5) * 0.32, r: Math.random() * 1.3 + 0.6,
@@ -64,9 +65,13 @@ export function Background() {
       }
     }
 
-    const loop = () => {
-      if (!document.hidden) draw()
+    // ~40 frames per second is plenty for slow-drifting dots and saves battery and CPU.
+    let last = 0
+    const loop = (t = 0) => {
       raf = requestAnimationFrame(loop)
+      if (document.hidden || t - last < 24) return
+      last = t
+      draw()
     }
 
     const onMove = (e: MouseEvent) => {
@@ -80,7 +85,7 @@ export function Background() {
     }
 
     resize()
-    if (reduce) draw(); else loop()
+    if (reduce) draw(); else raf = requestAnimationFrame(loop)
     window.addEventListener('resize', resize)
     window.addEventListener('mousemove', onMove, { passive: true })
     document.addEventListener('mouseleave', onLeave)

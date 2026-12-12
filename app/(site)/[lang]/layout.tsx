@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { getPublic } from '@/lib/db'
-import { fontClasses } from '@/lib/fonts'
+import { fontClassesFor } from '@/lib/fonts'
 import { isLocale, tr } from '@/lib/i18n'
 import '../../globals.css'
 
@@ -50,8 +50,11 @@ export default async function LangLayout({ children, params }: { children: React
   const { lang } = await params
   if (!isLocale(lang)) notFound()
   return (
-    <html lang={lang} className={fontClasses} suppressHydrationWarning>
-      <body suppressHydrationWarning>{children}</body>
+    <html lang={lang} className={fontClassesFor(lang)} suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        <noscript><style>{'.rv{opacity:1!important;transform:none!important}'}</style></noscript>
+        {children}
+      </body>
     </html>
   )
 }

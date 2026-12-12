@@ -6,4 +6,5 @@ data
 .env.local
 *.log
 .DS_Store
+CHANGES-BN.md
 DEPLOY-GUIDE-BN.md

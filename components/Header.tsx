@@ -14,16 +14,22 @@ export function Header({ lang, dict, name }: { lang: Lang; dict: D; name: string
   const [active, setActive] = useState('home')
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20)
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const sc = window.scrollY > 20
+      setScrolled((v) => (v === sc ? v : sc))
       let current = 'home'
       for (const id of [...IDS, 'contact']) {
         const el = document.getElementById(id)
         if (el && el.getBoundingClientRect().top <= 150) current = id
       }
-      setActive(current)
+      setActive((v) => (v === current ? v : current))
     }
-    onScroll()
+    const onScroll = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update) }
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -31,9 +37,9 @@ export function Header({ lang, dict, name }: { lang: Lang; dict: D; name: string
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-white/10 bg-[#050816]/80 backdrop-blur-xl' : ''}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <a href="#home" className="group flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-blue-500 font-display text-sm font-bold text-white transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">TI</span>
-          <span className="gradient-text font-display text-lg sm:text-xl">{name}</span>
+        <a href="#home" className="group flex min-w-0 items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-blue-500 font-display text-sm font-bold text-white transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">TI</span>
+          <span className="gradient-text truncate font-display text-lg sm:text-xl">{name}</span>
         </a>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -46,7 +52,7 @@ export function Header({ lang, dict, name }: { lang: Lang; dict: D; name: string
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <LangSwitch other={dict.switchTo as Lang} label={dict.switchLabel} />
           <a href="#contact" className="btn-primary hidden rounded-xl px-5 py-2 text-sm font-semibold text-white sm:inline-block">{dict.nav.contact}</a>
           <button onClick={() => setOpen(!open)} aria-label={dict.menu} aria-expanded={open}
